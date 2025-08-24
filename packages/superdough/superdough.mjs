@@ -8,7 +8,13 @@ import './feedbackdelay.mjs';
 import './reverb.mjs';
 import './vowel.mjs';
 import { clamp, nanFallback, _mod, cycleToSeconds, secondsToCycle } from './util.mjs';
-import workletsUrl from './worklets.mjs?audioworklet';
+// Worklets URL - will be set conditionally
+let workletsUrl = null;
+
+// Function to set worklets URL (for browser environments)
+export function setWorkletsUrl(url) {
+  workletsUrl = url;
+}
 import { createFilter, gainNode, getCompressor, getWorklet, webAudioTimeout } from './helpers.mjs';
 import { map } from 'nanostores';
 import { logger, errorLogger } from './logger.mjs';
@@ -200,6 +206,11 @@ export const setDefaultAudioContext = () => {
   return audioContext;
 };
 
+export const setAudioContext = (ctx) => {
+  audioContext = ctx;
+  return audioContext;
+};
+
 export const getAudioContext = () => {
   if (!audioContext) {
     return setDefaultAudioContext();
@@ -216,7 +227,12 @@ let workletsLoading;
 function loadWorklets() {
   if (!workletsLoading) {
     const audioCtx = getAudioContext();
-    workletsLoading = audioCtx.audioWorklet.addModule(workletsUrl);
+    if (workletsUrl && audioCtx.audioWorklet) {
+      workletsLoading = audioCtx.audioWorklet.addModule(workletsUrl);
+    } else {
+      // Return a resolved promise if worklets are not available
+      workletsLoading = Promise.resolve();
+    }
   }
 
   return workletsLoading;
@@ -280,6 +296,37 @@ export async function initAudioOnFirstClick(options) {
     });
   }
   return audioReady;
+}
+
+// Server-side initialization function for OfflineAudioContext
+export async function initOfflineAudio(offlineContext, options = {}) {
+  const {
+    disableWorklets = true, // Default to true for offline context as worklets may not work in Node.js
+    maxPolyphony,
+    multiChannelOrbits = false,
+  } = options;
+
+  setMaxPolyphony(maxPolyphony);
+  setMultiChannelOrbits(multiChannelOrbits);
+  
+  // Set the offline context
+  setAudioContext(offlineContext);
+  
+  // Initialize audio output for offline rendering
+  initializeAudioOutput();
+  
+  // Load worklets if not disabled and if supported
+  if (!disableWorklets && offlineContext.audioWorklet) {
+    try {
+      await loadWorklets();
+      logger('[superdough] AudioWorklets loaded for offline context');
+    } catch (err) {
+      console.warn('could not load AudioWorklet effects for offline context', err);
+    }
+  }
+  
+  logger('[superdough] offline audio ready');
+  return offlineContext;
 }
 
 let delays = {};

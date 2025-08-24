@@ -1,0 +1,34 @@
+{
+  "name": "@strudel/offline",
+  "version": "0.5.0",
+  "description": "Offline audio rendering for Strudel patterns using OfflineAudioContext",
+  "main": "index.mjs",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {
+    "@strudel/core": "workspace:*",
+    "@strudel/mini": "workspace:*",
+    "@strudel/tonal": "workspace:*",
+    "@strudel/transpiler": "workspace:*",
+    "@strudel/webaudio": "workspace:*",
+    "superdough": "workspace:*",
+
+    "web-audio-engine": "^0.13.4"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "vite": "^5.0.0"
+  },
+  "keywords": [
+    "strudel",
+    "offline",
+    "audio",
+    "rendering",
+    "server-side"
+  ],
+  "author": "Strudel contributors",
+  "license": "AGPL-3.0-or-later"
+}

@@ -49,6 +49,7 @@
   "dependencies": {
     "@strudel/core": "workspace:*",
     "@strudel/mini": "workspace:*",
+    "@strudel/offline": "workspace:*",
     "@strudel/tonal": "workspace:*",
     "@strudel/transpiler": "workspace:*",
     "@strudel/webaudio": "workspace:*",
